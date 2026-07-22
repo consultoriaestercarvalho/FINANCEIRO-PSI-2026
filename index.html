@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>V° Semana da Psicologia — Controle</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,wght@0,300;0,500;0,600;1,400&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+
+:root{
+  --ink:#0B1220;
+  --ink-soft:#131B34;
+  --ink-line:#26305A;
+  --panel:#F6F7FB;
+  --panel-alt:#ECEEF7;
+  --card:#FFFFFF;
+  --line:#DDE1F0;
+  --text:#131B34;
+  --text-muted:#5B6180;
+  --on-dark:#F2F4FF;
+  --on-dark-muted:#9CA6D9;
+  --blue:#2D6CDF;
+  --cyan:#4FD6E8;
+  --green:#2FAE72;
+  --green-soft:#E5F5EC;
+  --coral:#E85C4A;
+  --coral-soft:#FCEAE7;
+  --amber:#C98A1F;
+  --amber-soft:#FBF1DF;
+  --radius:14px;
+}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--panel);color:var(--text);font-family:'IBM Plex Sans',sans-serif;}
+.num{font-family:'IBM Plex Mono',monospace;}
+
+/* ---------- HERO ---------- */
+.hero{
+  position:relative;
+  background:radial-gradient(120% 160% at 15% 0%, #1C3E8C 0%, #0B1220 55%, #060A16 100%);
+  color:var(--on-dark);
+  padding:38px 20px 26px;
+  overflow:hidden;
+}
+.hero::before{
+  content:"";
+  position:absolute; inset:0;
+  background-image:
+    radial-gradient(1.5px 1.5px at 20% 30%, rgba(79,214,232,.55) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 75% 20%, rgba(79,214,232,.4) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 60% 70%, rgba(79,214,232,.35) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 90% 60%, rgba(79,214,232,.3) 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 35% 85%, rgba(79,214,232,.35) 50%, transparent 51%);
+  pointer-events:none;
+}
+.hero-inner{position:relative; max-width:980px; margin:0 auto;}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace; font-size:11.5px; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--cyan); margin:0 0 10px;
+}
+.hero h1{
+  font-family:'Fraunces',serif; font-weight:500; font-style:italic; font-size:clamp(26px,4vw,38px);
+  margin:0 0 6px; line-height:1.1; color:#fff;
+}
+.hero p.sub{margin:0 0 22px; color:var(--on-dark-muted); font-size:14.5px; max-width:560px;}
+
+.kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:10px;}
+.kpi{
+  background:rgba(255,255,255,.045); border:1px solid rgba(255,255,255,.1);
+  border-radius:var(--radius); padding:14px 14px;
+  backdrop-filter:blur(2px);
+}
+.kpi .label{font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--on-dark-muted); margin-bottom:6px;}
+.kpi .value{font-family:'IBM Plex Mono',monospace; font-size:19px; font-weight:600; color:#fff;}
+.kpi .value.green{color:#7CE8B0;}
+.kpi .value.coral{color:#FF9C8C;}
+.kpi .bar{height:5px; border-radius:3px; background:rgba(255,255,255,.12); margin-top:9px; overflow:hidden;}
+.kpi .bar > i{display:block; height:100%; background:linear-gradient(90deg,var(--cyan),var(--green));}
+
+@media (max-width:720px){ .kpis{grid-template-columns:repeat(2,1fr);} }
+
+/* ---------- TABS ---------- */
+.tabbar{
+  position:sticky; top:0; z-index:20;
+  display:flex; gap:2px; background:var(--ink); padding:0 14px;
+  overflow-x:auto; -ms-overflow-style:none; scrollbar-width:none;
+}
+.tabbar::-webkit-scrollbar{display:none;}
+.tabbtn{
+  appearance:none; border:none; background:transparent; color:var(--on-dark-muted);
+  font-family:'IBM Plex Sans',sans-serif; font-weight:500; font-size:13.5px;
+  padding:13px 14px; cursor:pointer; white-space:nowrap; border-bottom:2px solid transparent;
+}
+.tabbtn.active{color:#fff; border-bottom-color:var(--cyan);}
+.tabbtn:hover{color:#fff;}
+
+/* ---------- LAYOUT ---------- */
+main{max-width:980px; margin:0 auto; padding:26px 18px 70px;}
+.section{display:none;}
+.section.active{display:block;}
+.card{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:18px;}
+.card + .card{margin-top:14px;}
+h2.title{font-family:'Fraunces',serif; font-weight:600; font-size:20px; margin:0 0 4px;}
+p.hint{color:var(--text-muted); font-size:13px; margin:0 0 16px;}
+
+/* ---------- LEDGER (signature element) ---------- */
+.ledger-wrap{overflow-x:auto; padding-bottom:6px;}
+.ledger{display:flex; align-items:flex-end; gap:5px; height:130px; min-width:100%; position:relative; padding-top:10px;}
+.ledger .axis{position:absolute; left:0; right:0; top:65px; height:1px; background:var(--line);}
+.ledger-col{display:flex; flex-direction:column; align-items:center; width:16px; flex:0 0 auto; position:relative; height:120px; justify-content:center;}
+.ledger-bar{width:8px; border-radius:3px;}
+.ledger-bar.in{background:var(--green); align-self:flex-end;}
+.ledger-bar.out{background:var(--coral); align-self:flex-start;}
+.ledger-empty{color:var(--text-muted); font-size:13px; padding:30px 0; text-align:center;}
+
+.legend{display:flex; gap:16px; margin-top:10px; font-size:12px; color:var(--text-muted);}
+.legend span{display:inline-flex; align-items:center; gap:6px;}
+.dot{width:8px; height:8px; border-radius:50%; display:inline-block;}
+
+/* ---------- CATEGORY BARS ---------- */
+.catrow{display:flex; align-items:center; gap:10px; margin-bottom:10px; font-size:13px;}
+.catrow .cname{width:170px; flex:0 0 auto; color:var(--text-muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+.catbar{flex:1; height:8px; background:var(--panel-alt); border-radius:4px; overflow:hidden;}
+.catbar > i{display:block; height:100%; border-radius:4px;}
+.catval{width:90px; text-align:right; font-family:'IBM Plex Mono',monospace; flex:0 0 auto;}
+
+/* ---------- FORMS ---------- */
+.form-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; margin-bottom:14px;}
+label{display:block; font-size:11.5px; color:var(--text-muted); margin-bottom:4px; text-transform:uppercase; letter-spacing:.04em;}
+input,select{
+  width:100%; padding:9px 10px; border:1px solid var(--line); border-radius:8px;
+  font-family:'IBM Plex Sans',sans-serif; font-size:13.5px; background:#fff; color:var(--text);
+}
+input:focus,select:focus{outline:2px solid var(--blue); outline-offset:1px;}
+.btn{
+  appearance:none; border:none; border-radius:8px; padding:9px 16px; font-size:13.5px; font-weight:600;
+  cursor:pointer; font-family:'IBM Plex Sans',sans-serif;
+}
+.btn-primary{background:var(--ink); color:#fff;}
+.btn-primary:hover{background:var(--ink-soft);}
+.btn-ghost{background:transparent; color:var(--text-muted); border:1px solid var(--line);}
+.btn-danger{background:transparent; color:var(--coral); border:1px solid var(--coral-soft);}
+.btn-sm{padding:5px 9px; font-size:12px;}
+
+/* ---------- TABLE ---------- */
+table{width:100%; border-collapse:collapse; font-size:13.5px;}
+th{text-align:left; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--text-muted); padding:8px 8px; border-bottom:1px solid var(--line);}
+td{padding:10px 8px; border-bottom:1px solid var(--panel-alt); vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+.tag{display:inline-block; padding:2px 8px; border-radius:20px; font-size:11px; font-weight:600;}
+.tag.green{background:var(--green-soft); color:var(--green);}
+.tag.amber{background:var(--amber-soft); color:var(--amber);}
+.tag.coral{background:var(--coral-soft); color:var(--coral);}
+.right{text-align:right;}
+.mono{font-family:'IBM Plex Mono',monospace;}
+.empty{color:var(--text-muted); font-size:13px; padding:20px 0; text-align:center;}
+.tbl-wrap{overflow-x:auto;}
+
+/* ---------- PENDENCIAS ---------- */
+.pend-item{display:flex; align-items:flex-start; gap:10px; padding:10px 0; border-bottom:1px solid var(--panel-alt);}
+.pend-item:last-child{border-bottom:none;}
+.pend-item input[type=checkbox]{width:17px; height:17px; margin-top:2px; accent-color:var(--green);}
+.pend-txt{flex:1; font-size:13.5px;}
+.pend-txt.done{text-decoration:line-through; color:var(--text-muted);}
+.pend-meta{font-size:12px; color:var(--text-muted); margin-top:2px;}
+
+/* ---------- KIT ---------- */
+.kit-grid{display:grid; grid-template-columns:1fr 1fr; gap:14px;}
+@media (max-width:600px){.kit-grid{grid-template-columns:1fr;}}
+.kit-result{background:var(--panel-alt); border-radius:10px; padding:14px; margin-top:12px;}
+.kit-result .big{font-family:'IBM Plex Mono',monospace; font-size:24px; font-weight:600;}
+
+.toprow{display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:14px;}
+.small-note{font-size:12px; color:var(--text-muted); margin-top:16px; text-align:center;}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-inner">
+    <p class="eyebrow">V° Semana da Psicologia · A Psicologia e a Revolução Tecnológica</p>
+    <h1>Controle de entradas e saídas</h1>
+    <p class="sub">26–28 de agosto de 2026 · Faculdade Nassau. Um só lugar para acompanhar arrecadação, gastos, kit de credenciamento e pendências da organização.</p>
+    <div class="kpis">
+      <div class="kpi">
+        <div class="label">Arrecadado</div>
+        <div class="value green num" id="kpiIn">R$ 0,00</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Gasto</div>
+        <div class="value coral num" id="kpiOut">R$ 0,00</div>
+      </div>
+      <div class="kpi">
+        <div class="label">Saldo em caixa</div>
+        <div class="value num" id="kpiBal">R$ 0,00</div>
+      </div>
+      <div class="kpi">
+        <div class="label" id="kpiMetaLabel">Meta de arrecadação</div>
+        <div class="value num" id="kpiMeta">—</div>
+        <div class="bar"><i id="kpiMetaBar" style="width:0%"></i></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav class="tabbar">
+  <button class="tabbtn active" data-tab="resumo">Resumo</button>
+  <button class="tabbtn" data-tab="entradas">Entradas</button>
+  <button class="tabbtn" data-tab="saidas">Saídas</button>
+  <button class="tabbtn" data-tab="kit">Kit de credenciamento</button>
+  <button class="tabbtn" data-tab="pendencias">Pendências</button>
+</nav>
+
+<main>
+
+  <!-- RESUMO -->
+  <section class="section active" id="tab-resumo">
+    <div class="card">
+      <h2 class="title">Linha do caixa</h2>
+      <p class="hint">Cada barra é um lançamento — verde para entrada, coral para saída — na ordem em que foram registrados.</p>
+      <div class="ledger-wrap"><div class="ledger" id="ledger"><div class="axis"></div></div></div>
+      <div class="legend">
+        <span><span class="dot" style="background:var(--green)"></span> Entrada</span>
+        <span><span class="dot" style="background:var(--coral)"></span> Saída</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="toprow">
+        <h2 class="title" style="margin:0;">Meta de arrecadação (pré-venda)</h2>
+      </div>
+      <p class="hint">Defina o valor que vocês precisam levantar com a pré-venda das inscrições para cobrir o capital inicial do evento.</p>
+      <div class="form-grid" style="grid-template-columns:1fr auto;">
+        <div>
+          <label for="metaInput">Meta (R$)</label>
+          <input type="number" id="metaInput" min="0" step="0.01" placeholder="Ex: 3000">
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <button class="btn btn-primary" onclick="saveMeta()">Salvar meta</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="title">Entradas por categoria</h2>
+      <div id="catEntradas"></div>
+    </div>
+    <div class="card">
+      <h2 class="title">Saídas por categoria</h2>
+      <div id="catSaidas"></div>
+    </div>
+  </section>
+
+  <!-- ENTRADAS -->
+  <section class="section" id="tab-entradas">
+    <div class="card">
+      <h2 class="title">Nova entrada</h2>
+      <p class="hint">Registre pré-venda de inscrições, patrocínios e outras receitas.</p>
+      <div class="form-grid">
+        <div><label>Data</label><input type="date" id="inData"></div>
+        <div><label>Categoria</label>
+          <select id="inCategoria">
+            <option>Pré-venda de inscrição</option>
+            <option>Patrocínio</option>
+            <option>Coffee break (parceria)</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div><label>Descrição</label><input type="text" id="inDescricao" placeholder="Ex: Turma 4° período - lote 1"></div>
+        <div><label>Quantidade</label><input type="number" id="inQtd" min="1" value="1"></div>
+        <div><label>Valor unitário (R$)</label><input type="number" id="inValorUnit" min="0" step="0.01" placeholder="0,00"></div>
+        <div><label>Responsável</label><input type="text" id="inResponsavel" placeholder="Nome"></div>
+        <div><label>Status</label>
+          <select id="inStatus"><option>Confirmado</option><option>Pendente</option></select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addEntrada()">Adicionar entrada</button>
+    </div>
+
+    <div class="card">
+      <h2 class="title">Registro de entradas</h2>
+      <div class="tbl-wrap">
+        <table id="tblEntradas">
+          <thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th>Qtd</th><th class="right">Valor</th><th>Resp.</th><th>Status</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="empty" id="entradasEmpty">Nenhuma entrada registrada ainda.</div>
+    </div>
+  </section>
+
+  <!-- SAIDAS -->
+  <section class="section" id="tab-saidas">
+    <div class="card">
+      <h2 class="title">Nova saída</h2>
+      <p class="hint">Registre gastos com kit, decoração, brindes, artes e demais frentes.</p>
+      <div class="form-grid">
+        <div><label>Data</label><input type="date" id="outData"></div>
+        <div><label>Categoria</label>
+          <select id="outCategoria">
+            <option>Kit de credenciamento</option>
+            <option>Decoração / cenário</option>
+            <option>Brindes (palestrantes/veteranos)</option>
+            <option>Artes gráficas</option>
+            <option>Coffee break</option>
+            <option>Som / equipamento</option>
+            <option>Certificados</option>
+            <option>Outro</option>
+          </select>
+        </div>
+        <div><label>Descrição</label><input type="text" id="outDescricao" placeholder="Ex: Compra de canetas"></div>
+        <div><label>Valor (R$)</label><input type="number" id="outValor" min="0" step="0.01" placeholder="0,00"></div>
+        <div><label>Responsável</label><input type="text" id="outResponsavel" placeholder="Nome"></div>
+        <div><label>Status</label>
+          <select id="outStatus"><option>Pago</option><option>Pendente</option></select>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="addSaida()">Adicionar saída</button>
+    </div>
+
+    <div class="card">
+      <h2 class="title">Registro de saídas</h2>
+      <div class="tbl-wrap">
+        <table id="tblSaidas">
+          <thead><tr><th>Data</th><th>Categoria</th><th>Descrição</th><th class="right">Valor</th><th>Resp.</th><th>Status</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="empty" id="saidasEmpty">Nenhuma saída registrada ainda.</div>
+    </div>
+  </section>
+
+  <!-- KIT -->
+  <section class="section" id="tab-kit">
+    <div class="card">
+      <h2 class="title">Calculadora do kit de credenciamento</h2>
+      <p class="hint">Pasta, bloco de notas, caneta e doce — estime o investimento fixo por kit e o total para a quantidade de inscritos prevista.</p>
+      <div class="kit-grid">
+        <div><label>Custo por kit (R$)</label><input type="number" id="kitCusto" min="0" step="0.01" placeholder="0,00"></div>
+        <div><label>Quantidade de kits</label><input type="number" id="kitQtd" min="0" placeholder="0"></div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:12px;" onclick="saveKit()">Salvar cálculo</button>
+      <div class="kit-result">
+        <div style="font-size:12px; text-transform:uppercase; color:var(--text-muted); letter-spacing:.05em;">Investimento total estimado</div>
+        <div class="big" id="kitTotal">R$ 0,00</div>
+      </div>
+    </div>
+    <div class="card">
+      <h2 class="title">Lançar como saída</h2>
+      <p class="hint">Quando a compra do kit for feita de fato, registre o valor na aba Saídas (categoria "Kit de credenciamento") para entrar no saldo geral.</p>
+      <button class="btn btn-ghost" onclick="goToSaidasWithKit()">Ir para Saídas com este valor preenchido</button>
+    </div>
+  </section>
+
+  <!-- PENDENCIAS -->
+  <section class="section" id="tab-pendencias">
+    <div class="card">
+      <div class="toprow">
+        <h2 class="title" style="margin:0;">Pendências gerais da organização</h2>
+      </div>
+      <p class="hint">Lista inicial a partir do roteiro do evento. Marque conforme for resolvendo e adicione novas conforme surgirem.</p>
+      <div id="pendList"></div>
+      <div class="form-grid" style="grid-template-columns:2fr 1fr auto; margin-top:14px;">
+        <div><label>Nova pendência</label><input type="text" id="pendTexto" placeholder="Descreva a pendência"></div>
+        <div><label>Responsável</label><input type="text" id="pendResp" placeholder="Opcional"></div>
+        <div style="display:flex; align-items:flex-end;"><button class="btn btn-primary" onclick="addPendencia()">Adicionar</button></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="small-note">Os dados ficam salvos e são compartilhados entre todos que acessarem este site — ideal para a equipe de organização lançar informações juntos. Ajustem à vontade ao longo do processo.</p>
+</main>
+
+<script>
+let entradas = [];
+let saidas = [];
+let pendencias = [];
+let config = { meta: null, kitCusto: null, kitQtd: null };
+
+const CAT_COLORS = {
+  'Pré-venda de inscrição':'#2D6CDF','Patrocínio':'#4FD6E8','Coffee break (parceria)':'#8C7AE6','Outro':'#9CA6AF',
+  'Kit de credenciamento':'#E85C4A','Decoração / cenário':'#C98A1F','Brindes (palestrantes/veteranos)':'#D46FB0',
+  'Artes gráficas':'#2D6CDF','Coffee break':'#8C7AE6','Som / equipamento':'#4FD6E8','Certificados':'#5B6180'
+};
+
+const DEFAULT_PENDENCIAS = [
+  "Confirmação de palestrantes e veteranos",
+  "Reserva do auditório/equipamento de gravação",
+  "Definição das equipes responsáveis por cada frente do evento",
+  "Decoração (incluindo cenário do Dia 1 e photo point)",
+  "Kit de credenciamento (compra e montagem)",
+  "Lembranças para os palestrantes e veteranos",
+  "Artes gráficas (divulgação, identidade visual, certificados, crachás)",
+  "Coffee break",
+  "Patrocínio",
+  "Certificados (produção e envio)",
+  "Meio de coleta das inscrições (formulário online)",
+  "Cerimonialista/mestre de cerimônias",
+  "Convite formal para palestrantes, direção e professores",
+  "Responsável de som"
+];
+
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function brl(v){ return (v||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}); }
+function todayStr(){ return new Date().toISOString().slice(0,10); }
+
+async function loadAll(){
+  try{
+    const e = await window.storage.get('entradas', true);
+    entradas = e ? JSON.parse(e.value) : [];
+  }catch(err){ entradas = []; }
+  try{
+    const s = await window.storage.get('saidas', true);
+    saidas = s ? JSON.parse(s.value) : [];
+  }catch(err){ saidas = []; }
+  try{
+    const p = await window.storage.get('pendencias', true);
+    pendencias = p ? JSON.parse(p.value) : null;
+  }catch(err){ pendencias = null; }
+  if(!pendencias){
+    pendencias = DEFAULT_PENDENCIAS.map(t => ({id:uid(), texto:t, feito:false, responsavel:''}));
+    await window.storage.set('pendencias', JSON.stringify(pendencias), true);
+  }
+  try{
+    const c = await window.storage.get('config', true);
+    config = c ? JSON.parse(c.value) : config;
+  }catch(err){}
+
+  document.getElementById('inData').value = todayStr();
+  document.getElementById('outData').value = todayStr();
+  if(config.meta) document.getElementById('metaInput').value = config.meta;
+  if(config.kitCusto) document.getElementById('kitCusto').value = config.kitCusto;
+  if(config.kitQtd) document.getElementById('kitQtd').value = config.kitQtd;
+
+  renderAll();
+}
+
+async function persist(key, value){
+  try{ await window.storage.set(key, JSON.stringify(value), true); }
+  catch(err){ console.error('Erro ao salvar', key, err); }
+}
+
+function entradaTotal(x){ return (x.quantidade||1) * (x.valorUnit||0); }
+
+function renderAll(){
+  renderKpis();
+  renderLedger();
+  renderCategorias();
+  renderEntradas();
+  renderSaidas();
+  renderPendencias();
+  renderKit();
+}
+
+function renderKpis(){
+  const totalIn = entradas.reduce((a,x)=>a+entradaTotal(x),0);
+  const totalOut = saidas.reduce((a,x)=>a+(x.valor||0),0);
+  const bal = totalIn - totalOut;
+  document.getElementById('kpiIn').textContent = brl(totalIn);
+  document.getElementById('kpiOut').textContent = brl(totalOut);
+  const balEl = document.getElementById('kpiBal');
+  balEl.textContent = brl(bal);
+  balEl.className = 'value num ' + (bal >= 0 ? 'green' : 'coral');
+
+  const metaEl = document.getElementById('kpiMeta');
+  const metaBar = document.getElementById('kpiMetaBar');
+  if(config.meta){
+    metaEl.textContent = brl(config.meta);
+    const pct = Math.min(100, (totalIn/config.meta)*100);
+    metaBar.style.width = pct.toFixed(0)+'%';
+  } else {
+    metaEl.textContent = '—';
+    metaBar.style.width = '0%';
+  }
+}
+
+function renderLedger(){
+  const wrap = document.getElementById('ledger');
+  const all = [
+    ...entradas.map(x=>({date:x.data, val:entradaTotal(x), type:'in'})),
+    ...saidas.map(x=>({date:x.data, val:x.valor||0, type:'out'}))
+  ].sort((a,b)=> (a.date||'').localeCompare(b.date||''));
+
+  wrap.innerHTML = '<div class="axis"></div>';
+  if(all.length === 0){
+    wrap.innerHTML += '<div class="ledger-empty" style="width:100%;">Os lançamentos aparecerão aqui conforme forem registrados.</div>';
+    return;
+  }
+  const max = Math.max(...all.map(x=>x.val), 1);
+  all.forEach(item=>{
+    const col = document.createElement('div');
+    col.className = 'ledger-col';
+    const bar = document.createElement('div');
+    const h = Math.max(4, (item.val/max)*55);
+    bar.style.height = h+'px';
+    bar.className = 'ledger-bar ' + item.type;
+    bar.title = (item.type==='in'?'Entrada: ':'Saída: ') + brl(item.val) + ' — ' + (item.date||'');
+    col.appendChild(bar);
+    wrap.appendChild(col);
+  });
+}
+
+function renderCategoryBlock(elId, items, valueFn){
+  const el = document.getElementById(elId);
+  const byCat = {};
+  items.forEach(x=>{ byCat[x.categoria] = (byCat[x.categoria]||0) + valueFn(x); });
+  const entries = Object.entries(byCat).sort((a,b)=>b[1]-a[1]);
+  if(entries.length===0){ el.innerHTML = '<div class="empty">Sem lançamentos ainda.</div>'; return; }
+  const max = Math.max(...entries.map(e=>e[1]), 1);
+  el.innerHTML = entries.map(([cat,val])=>{
+    const color = CAT_COLORS[cat] || '#5B6180';
+    const pct = (val/max)*100;
+    return `<div class="catrow"><div class="cname">${cat}</div><div class="catbar"><i style="width:${pct}%;background:${color}"></i></div><div class="catval">${brl(val)}</div></div>`;
+  }).join('');
+}
+
+function renderCategorias(){
+  renderCategoryBlock('catEntradas', entradas, entradaTotal);
+  renderCategoryBlock('catSaidas', saidas, x=>x.valor||0);
+}
+
+function statusTag(status, positiveWord){
+  const ok = status === positiveWord;
+  return `<span class="tag ${ok?'green':'amber'}">${status}</span>`;
+}
+
+function renderEntradas(){
+  const tbody = document.querySelector('#tblEntradas tbody');
+  const empty = document.getElementById('entradasEmpty');
+  const sorted = [...entradas].sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  if(sorted.length===0){ tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  tbody.innerHTML = sorted.map(x=>`
+    <tr>
+      <td class="mono">${x.data||'-'}</td>
+      <td>${x.categoria}</td>
+      <td>${x.descricao||''}</td>
+      <td>${x.quantidade||1}</td>
+      <td class="right mono">${brl(entradaTotal(x))}</td>
+      <td>${x.responsavel||''}</td>
+      <td>${statusTag(x.status,'Confirmado')}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="removeEntrada('${x.id}')">Remover</button></td>
+    </tr>`).join('');
+}
+
+function renderSaidas(){
+  const tbody = document.querySelector('#tblSaidas tbody');
+  const empty = document.getElementById('saidasEmpty');
+  const sorted = [...saidas].sort((a,b)=>(b.data||'').localeCompare(a.data||''));
+  if(sorted.length===0){ tbody.innerHTML=''; empty.style.display='block'; return; }
+  empty.style.display='none';
+  tbody.innerHTML = sorted.map(x=>`
+    <tr>
+      <td class="mono">${x.data||'-'}</td>
+      <td>${x.categoria}</td>
+      <td>${x.descricao||''}</td>
+      <td class="right mono">${brl(x.valor)}</td>
+      <td>${x.responsavel||''}</td>
+      <td>${statusTag(x.status,'Pago')}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="removeSaida('${x.id}')">Remover</button></td>
+    </tr>`).join('');
+}
+
+function renderPendencias(){
+  const el = document.getElementById('pendList');
+  if(pendencias.length===0){ el.innerHTML = '<div class="empty">Nenhuma pendência.</div>'; return; }
+  el.innerHTML = pendencias.map(p=>`
+    <div class="pend-item">
+      <input type="checkbox" ${p.feito?'checked':''} onchange="togglePendencia('${p.id}')">
+      <div style="flex:1;">
+        <div class="pend-txt ${p.feito?'done':''}">${p.texto}</div>
+        ${p.responsavel ? `<div class="pend-meta">Responsável: ${p.responsavel}</div>` : ''}
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="removePendencia('${p.id}')">×</button>
+    </div>`).join('');
+}
+
+function renderKit(){
+  const custo = parseFloat(document.getElementById('kitCusto').value) || 0;
+  const qtd = parseFloat(document.getElementById('kitQtd').value) || 0;
+  document.getElementById('kitTotal').textContent = brl(custo*qtd);
+}
+
+// ---- actions ----
+async function addEntrada(){
+  const descricao = document.getElementById('inDescricao').value.trim();
+  const valorUnit = parseFloat(document.getElementById('inValorUnit').value) || 0;
+  const item = {
+    id: uid(),
+    data: document.getElementById('inData').value || todayStr(),
+    categoria: document.getElementById('inCategoria').value,
+    descricao,
+    quantidade: parseInt(document.getElementById('inQtd').value) || 1,
+    valorUnit,
+    responsavel: document.getElementById('inResponsavel').value.trim(),
+    status: document.getElementById('inStatus').value
+  };
+  entradas.push(item);
+  await persist('entradas', entradas);
+  document.getElementById('inDescricao').value='';
+  document.getElementById('inValorUnit').value='';
+  document.getElementById('inQtd').value=1;
+  document.getElementById('inResponsavel').value='';
+  renderAll();
+}
+
+async function removeEntrada(id){
+  entradas = entradas.filter(x=>x.id!==id);
+  await persist('entradas', entradas);
+  renderAll();
+}
+
+async function addSaida(){
+  const descricao = document.getElementById('outDescricao').value.trim();
+  const valor = parseFloat(document.getElementById('outValor').value) || 0;
+  const item = {
+    id: uid(),
+    data: document.getElementById('outData').value || todayStr(),
+    categoria: document.getElementById('outCategoria').value,
+    descricao,
+    valor,
+    responsavel: document.getElementById('outResponsavel').value.trim(),
+    status: document.getElementById('outStatus').value
+  };
+  saidas.push(item);
+  await persist('saidas', saidas);
+  document.getElementById('outDescricao').value='';
+  document.getElementById('outValor').value='';
+  document.getElementById('outResponsavel').value='';
+  renderAll();
+}
+
+async function removeSaida(id){
+  saidas = saidas.filter(x=>x.id!==id);
+  await persist('saidas', saidas);
+  renderAll();
+}
+
+async function togglePendencia(id){
+  pendencias = pendencias.map(p=> p.id===id ? {...p, feito:!p.feito} : p);
+  await persist('pendencias', pendencias);
+  renderPendencias();
+}
+
+async function removePendencia(id){
+  pendencias = pendencias.filter(p=>p.id!==id);
+  await persist('pendencias', pendencias);
+  renderPendencias();
+}
+
+async function addPendencia(){
+  const texto = document.getElementById('pendTexto').value.trim();
+  if(!texto) return;
+  const responsavel = document.getElementById('pendResp').value.trim();
+  pendencias.push({id:uid(), texto, feito:false, responsavel});
+  await persist('pendencias', pendencias);
+  document.getElementById('pendTexto').value='';
+  document.getElementById('pendResp').value='';
+  renderPendencias();
+}
+
+async function saveMeta(){
+  const v = parseFloat(document.getElementById('metaInput').value) || null;
+  config.meta = v;
+  await persist('config', config);
+  renderKpis();
+}
+
+async function saveKit(){
+  config.kitCusto = parseFloat(document.getElementById('kitCusto').value) || null;
+  config.kitQtd = parseFloat(document.getElementById('kitQtd').value) || null;
+  await persist('config', config);
+  renderKit();
+}
+
+function goToSaidasWithKit(){
+  const custo = parseFloat(document.getElementById('kitCusto').value) || 0;
+  const qtd = parseFloat(document.getElementById('kitQtd').value) || 0;
+  document.getElementById('outCategoria').value = 'Kit de credenciamento';
+  document.getElementById('outDescricao').value = `Kit de credenciamento (${qtd} un.)`;
+  document.getElementById('outValor').value = (custo*qtd).toFixed(2);
+  activateTab('saidas');
+}
+
+// ---- kit live calc ----
+document.getElementById('kitCusto').addEventListener('input', renderKit);
+document.getElementById('kitQtd').addEventListener('input', renderKit);
+
+// ---- tabs ----
+function activateTab(tab){
+  document.querySelectorAll('.tabbtn').forEach(b=> b.classList.toggle('active', b.dataset.tab===tab));
+  document.querySelectorAll('.section').forEach(s=> s.classList.toggle('active', s.id==='tab-'+tab));
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+document.querySelectorAll('.tabbtn').forEach(b=>{
+  b.addEventListener('click', ()=> activateTab(b.dataset.tab));
+});
+
+loadAll();
+</script>
+</body>
+</html>
